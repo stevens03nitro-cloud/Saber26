@@ -1,0 +1,365 @@
+<!-- ... existing code ... -->
+<body class="h-full w-full flex flex-col justify-between overflow-hidden bg-slate-950 text-slate-100">
+
+    <header class="h-16 border-b border-slate-800 bg-slate-900/90 px-6 flex items-center justify-between z-20 shrink-0">
+        <div class="flex items-center gap-3">
+            <div class="p-2 bg-amber-500/20 border border-amber-500/40 rounded-lg text-amber-400">
+                <i class="fa-solid fa-compass text-xl"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg bg-gradient-to-r from-amber-400 via-emerald-400 to-cyan-400 bg-clip-text text-transparent">
+                    Expedición Saber
+                </h1>
+                <p class="text-xs text-slate-400">El Código de la Equidad • Estrategia Transmedia 3D</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <!-- Capital Cultural -->
+            <div class="flex items-center gap-3 bg-slate-800/80 px-3.5 py-1.5 rounded-full border border-slate-700 shadow-inner">
+                <div class="flex items-center gap-1.5 text-xs text-amber-400 font-semibold" title="Capital Cultural">
+                    <i class="fa-solid fa-coins"></i>
+                    <span id="score-display">0</span> pts
+                </div>
+                <div class="h-4 w-[1px] bg-slate-700"></div>
+                <div class="flex items-center gap-1.5 text-xs text-emerald-400 font-semibold" title="Regiones Iluminadas">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <span id="progress-display">0 / 4</span>
+                </div>
+            </div>
+
+            <!-- Botón Podcast -->
+            <button id="btn-podcast" class="text-xs bg-purple-900/40 hover:bg-purple-800/60 border border-purple-500/40 text-purple-200 px-3 py-2 rounded-xl transition-all flex items-center gap-2 font-medium">
+                <i class="fa-solid fa-podcast text-purple-400"></i> Podcast
+            </button>
+
+            <!-- Botón AR Murales -->
+            <button id="btn-ar" class="text-xs bg-cyan-900/40 hover:bg-cyan-800/60 border border-cyan-500/40 text-cyan-200 px-3 py-2 rounded-xl transition-all flex items-center gap-2 font-medium">
+                <i class="fa-solid fa-camera text-cyan-400"></i> Escáner AR
+            </button>
+
+            <button id="btn-guide" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 px-3 py-2 rounded-xl transition-all flex items-center gap-2 font-medium">
+                <i class="fa-solid fa-book-open text-amber-400"></i> Estrategia
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 flex overflow-hidden relative">
+        
+        <!-- Sidebar Navigation / Regiones de Colombia -->
+        <aside class="w-80 border-r border-slate-800 bg-slate-900/70 p-4 flex flex-col gap-4 overflow-y-auto custom-scrollbar z-10 shrink-0 backdrop-blur-md">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-400/90 px-1 flex items-center justify-between">
+                <span>Territorios & Derechos</span>
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            
+            <div class="flex flex-col gap-2.5" id="world-map-nodes">
+                <!-- Nodes generated dynamically via JS -->
+            </div>
+
+            <div class="mt-auto glass-panel p-4 rounded-xl border border-amber-500/20 bg-amber-950/20">
+                <div class="flex items-center gap-2 text-amber-300 text-xs font-semibold mb-1">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                    <span>Misión del Explorador</span>
+                </div>
+                <p id="mission-objective" class="text-xs text-slate-300 leading-relaxed">
+                    Navega por la región. Acércate a los bloqueos burocráticos y aplica la herramienta legal adecuada para iluminar el territorio.
+                </p>
+            </div>
+        </aside>
+
+        <!-- 3D Game Viewport Container -->
+        <section class="flex-1 relative flex flex-col items-center justify-center bg-slate-950">
+            
+            <div id="game-container" class="relative w-full h-full">
+                <!-- Three JS Canvas -->
+                <canvas id="canvas3d"></canvas>
+                
+                <!-- Camera Controls Overlay Hint -->
+                <div class="absolute top-4 right-4 bg-slate-900/80 border border-slate-800 text-slate-400 px-3 py-1.5 rounded-lg text-[11px] pointer-events-none backdrop-blur-sm flex items-center gap-2">
+                    <i class="fa-solid fa-computer-mouse text-amber-400"></i> Arrastra para rotar vista
+                </div>
+
+                <!-- Interactive Question / Legal Tool Modal Overlay -->
+                <div id="interaction-modal" class="hidden absolute inset-0 bg-slate-950/80 rounded-none p-6 flex flex-col items-center justify-center backdrop-blur-md z-30 transition-all">
+                    <div class="glass-panel w-full max-w-xl rounded-2xl p-6 border border-slate-700/80 shadow-2xl flex flex-col">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <div class="flex items-center gap-2">
+                                <span id="modal-badge" class="px-2.5 py-1 text-[10px] font-bold uppercase rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                    Desafío Legal
+                                </span>
+                                <h3 id="modal-title" class="font-bold text-slate-100 text-base">Título de la prueba</h3>
+                            </div>
+                            <button id="modal-close" class="text-slate-400 hover:text-white text-lg">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+
+                        <div id="modal-body" class="my-4 text-slate-300 text-sm leading-relaxed overflow-y-auto max-h-[300px] pr-2 custom-scrollbar">
+                            <!-- Content dynamically injected -->
+                        </div>
+
+                        <div id="modal-actions" class="flex items-center justify-end gap-3 border-t border-slate-800 pt-3">
+                            <!-- Action buttons dynamically injected -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Transmedia: Podcast Code Redemption -->
+                <div id="podcast-modal" class="hidden absolute inset-0 bg-slate-950/80 p-6 flex flex-col items-center justify-center backdrop-blur-md z-30 transition-all">
+                    <div class="glass-panel w-full max-w-md rounded-2xl p-6 border border-purple-500/40 shadow-2xl flex flex-col">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <div class="flex items-center gap-2 text-purple-400 font-bold text-sm">
+                                <i class="fa-solid fa-radio text-lg"></i>
+                                <span>Crónicas del Aula Invisible</span>
+                            </div>
+                            <button id="podcast-close" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                        <div class="my-4 space-y-3 text-xs text-slate-300">
+                            <p>Escucha los episodios en Spotify / Radio Nacional e ingresa las palabras clave para desbloquear herramientas jurídicas avanzadas.</p>
+                            <input type="text" id="podcast-code-input" placeholder="Ej: EQUIDAD2026, TUTELA1991" class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-white font-mono focus:border-purple-500 focus:outline-none uppercase">
+                            <div id="podcast-feedback" class="text-xs hidden"></div>
+                        </div>
+                        <button id="btn-redeem-code" class="w-full py-2.5 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold rounded-xl transition-all">
+                            Canjear Código Transmedia
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Modal Transmedia: AR Mural Scanner -->
+                <div id="ar-modal" class="hidden absolute inset-0 bg-slate-950/80 p-6 flex flex-col items-center justify-center backdrop-blur-md z-30 transition-all">
+                    <div class="glass-panel w-full max-w-lg rounded-2xl p-6 border border-cyan-500/40 shadow-2xl flex flex-col items-center text-center">
+                        <div class="w-full flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                            <div class="flex items-center gap-2 text-cyan-400 font-bold text-sm">
+                                <i class="fa-solid fa-expand text-lg"></i>
+                                <span>Escáner AR de Murales Urbanos</span>
+                            </div>
+                            <button id="ar-close" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
+                        <div class="w-full h-48 rounded-xl bg-slate-900 border-2 border-dashed border-cyan-500/50 flex flex-col items-center justify-center gap-2 relative overflow-hidden group">
+                            <i class="fa-solid fa-spray-can text-3xl text-cyan-400 group-hover:scale-110 transition-transform"></i>
+                            <span class="text-xs text-slate-400">Escaneando mural en plaza pública...</span>
+                            <div class="absolute inset-0 bg-cyan-500/10 animate-pulse pointer-events-none"></div>
+                        </div>
+                        <button id="btn-scan-mural" class="w-full mt-4 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold rounded-xl transition-all">
+                            Simular Escaneo de Mural
+                        </button>
+                        <div id="ar-feedback" class="mt-3 text-xs text-emerald-400 font-medium hidden"></div>
+                    </div>
+                </div>
+
+                <!-- On-screen Touch Controls -->
+                <div id="mobile-controls" class="absolute bottom-6 left-6 right-6 flex justify-between items-end opacity-80 hover:opacity-100 transition-opacity pointer-events-none md:hidden z-20">
+                    <div class="grid grid-cols-3 gap-1.5 w-36 h-36 pointer-events-auto">
+                        <div></div>
+                        <button id="btn-up" class="bg-slate-800/90 rounded-xl flex items-center justify-center text-slate-200 active:bg-amber-600 border border-slate-700"><i class="fa-solid fa-arrow-up"></i></button>
+                        <div></div>
+                        <button id="btn-left" class="bg-slate-800/90 rounded-xl flex items-center justify-center text-slate-200 active:bg-amber-600 border border-slate-700"><i class="fa-solid fa-arrow-left"></i></button>
+                        <div></div>
+                        <button id="btn-right" class="bg-slate-800/90 rounded-xl flex items-center justify-center text-slate-200 active:bg-amber-600 border border-slate-700"><i class="fa-solid fa-arrow-right"></i></button>
+                        <div></div>
+                        <button id="btn-down" class="bg-slate-800/90 rounded-xl flex items-center justify-center text-slate-200 active:bg-amber-600 border border-slate-700"><i class="fa-solid fa-arrow-down"></i></button>
+                        <div></div>
+                    </div>
+                    <button id="btn-action" class="w-16 h-16 bg-amber-600/90 rounded-2xl flex items-center justify-center text-white text-xl shadow-xl active:scale-95 pointer-events-auto border-2 border-amber-400">
+                        <i class="fa-solid fa-hand"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer Hints -->
+            <div class="w-full bg-slate-900/80 border-t border-slate-800 py-2.5 px-6 flex items-center justify-between text-xs text-slate-400">
+                <div class="flex items-center gap-4">
+                    <span class="flex items-center gap-1.5"><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300 font-mono">WASD / Flechas</kbd> Mover Explorador</span>
+                    <span class="flex items-center gap-1.5"><kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-slate-300 font-mono">E / Espacio</kbd> Activar Herramienta Legal</span>
+                </div>
+                <div id="game-status-hint" class="text-amber-400 font-medium animate-pulse">
+                    Acércate a las barreras burocráticas para usar las herramientas constitucionales.
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal Guía Estratégica Transmedia -->
+    <div id="guide-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="glass-panel bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/50">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-amber-500/20 text-amber-400 rounded-lg">
+                        <i class="fa-solid fa-cubes text-lg"></i>
+                    </div>
+                    <h2 class="font-bold text-slate-100 text-lg">Estrategia Transmedia: Expedición Saber</h2>
+                </div>
+                <button id="guide-close" class="text-slate-400 hover:text-white text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto space-y-6 text-sm text-slate-300 leading-relaxed custom-scrollbar">
+                <div>
+                    <h3 class="font-bold text-amber-400 text-base mb-2">🎮 1. El Juego (Saber Qué)</h3>
+                    <p>RPG de simulación en 3D accesible. El jugador aplica mecanismos constitucionales reales (Tutela, Derecho de Petición) para desbloquear barreras en el mapa de Colombia.</p>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-purple-400 text-base mb-2">🎙️ 2. El Podcast: Crónicas del Aula Invisible (Saber Para Qué)</h3>
+                    <p>Docuficción de 6 episodios en Spotify y Radio Nacional. Revela historias reales de defensa del derecho a la educación e integra códigos secretos para desbloquear niveles del juego.</p>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-cyan-400 text-base mb-2">🎨 3. Intervención AR: Murales Urbanos (Saber Cómo)</h3>
+                    <p>Murales físicos en plazas y escuelas. Al escanearlos con la app se activa un tutorial en AR de Redacción de Peticiones en 3 pasos y se otorga una Medalla de Territorio.</p>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-800 bg-slate-900/50 flex justify-end">
+                <button id="guide-ok" class="px-5 py-2 bg-amber-600 hover:bg-amber-500 text-white font-medium text-xs rounded-xl transition-all">
+                    ¡Comenzar Expedición!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Transmedia educational domains - Colombia Regions & Legal Tools
+        const GAME_DOMAINS = [
+            {
+                id: 1,
+                title: "1. Región Caribe: Barrera Étnica",
+                subtitle: "Acceso Universal y No Discriminación",
+                color: "#f59e0b",
+                icon: "fa-sun",
+                description: "Resuelve la negativa de cupo escolar en una comunidad étnica mediante el mecanismo constitucional adecuado.",
+                completed: false,
+                questions: [
+                    {
+                        question: "A un estudiante se le niega el cupo escolar debido a su identidad cultural. ¿Qué herramienta legal urgente procede para proteger inmediatamente su derecho fundamental?",
+                        options: [
+                            "Acción de Tutela por vulneración del derecho fundamental a la educación.",
+                            "Solicitud de licencia de construcción escolar.",
+                            "Queja informal verbal en la alcaldía.",
+                            "Demanda contencioso administrativa de largo plazo."
+                        ],
+                        correct: 0,
+                        feedback: "¡Correcto! La Acción de Tutela protege de forma expedita los derechos fundamentales consagrados en la Constitución de 1991."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "2. Región Andina: Infraestructura",
+                subtitle: "Calidad y Condiciones Dignas",
+                color: "#10b981",
+                icon: "fa-mountain-sun",
+                description: "Exige a la Secretaría de Educación respuesta sobre las obras de una escuela en estado crítico.",
+                completed: false,
+                questions: [
+                    {
+                        question: "La comunidad requiere información formal e intervención prioritaria por el deterioro de las aulas. ¿Qué documento deben interponer formalmente?",
+                        options: [
+                            "Derecho de Petición de Interés General y Consulta.",
+                            "Carta de recomendación de un tercero.",
+                            "Un recurso de apelación judicial de segunda instancia.",
+                            "Ninguno, se debe esperar al siguiente periodo fiscal."
+                        ],
+                        correct: 0,
+                        feedback: "¡Excelente! El Derecho de Petición obliga a las autoridades a responder de fondo en los términos legales."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "3. Región Pacífica: Garantía de Transporte",
+                subtitle: "Continuidad del Servicio Educativo",
+                color: "#06b6d4",
+                icon: "fa-water",
+                description: "Usa herramientas de cumplimiento para asegurar la movilidad escolar fluvial en zonas rurales.",
+                completed: false,
+                questions: [
+                    {
+                        question: "Existe una norma expresa que ordena garantizar transporte fluvial escolar y la autoridad omite su cumplimiento. ¿Qué acción procede?",
+                        options: [
+                            "Acción de Cumplimiento para hacer efectiva una ley o acto administrativo.",
+                            "Acción popular de carácter privado.",
+                            "Huelga ciudadana sin trámite legal.",
+                            "Petición de prórroga indefinida."
+                        ],
+                        correct: 0,
+                        feedback: "¡Muy bien! La Acción de Cumplimiento exige a los servidores públicos hacer efectivo el mandato legal."
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: "4. Amazónia: Autonomía y Etnoeducación",
+                subtitle: "El Código de la Equidad",
+                color: "#a855f7",
+                icon: "fa-tree",
+                description: "Integra los aprendizajes de la expedición y activa la red de prosumidores de conocimiento.",
+                completed: false,
+                questions: [
+                    {
+                        question: "¿Cómo pasa el ciudadano de ver la Constitución de 1991 como un 'texto frío' a vivirla como herramienta de empoderamiento?",
+                        options: [
+                            "Memorizando artículos sin aplicarlos a la realidad.",
+                            "Ejerciendo activamente los mecanismos legales para transformar su comunidad y defender la equidad.",
+                            "Esperando que las instituciones actúen sin requerimiento ciudadano.",
+                            "Restringiendo el derecho a un trámite exclusivo de abogados."
+                        ],
+                        correct: 1,
+                        feedback: "¡Felicidades! Has desbloqueado 'El Código de la Equidad'. El conocimiento jurídico es tu herramienta de transformación."
+                    }
+                ]
+            }
+        ];
+
+        let gameState = {
+            currentDomainIndex: 0,
+            score: 0,
+            keys: {},
+            isModalOpen: false
+        };
+
+        // ... existing code ...
+        // (Keeping intact Three.js renders, setupEventListeners, and game animations)
+        // ... existing code ...
+        // Transmedia Modal Event Listeners
+        document.getElementById('btn-podcast').onclick = () => {
+            document.getElementById('podcast-modal').classList.remove('hidden');
+        };
+        document.getElementById('podcast-close').onclick = () => {
+            document.getElementById('podcast-modal').classList.add('hidden');
+        };
+
+        document.getElementById('btn-redeem-code').onclick = () => {
+            const val = document.getElementById('podcast-code-input').value.trim().toUpperCase();
+            const feedback = document.getElementById('podcast-feedback');
+            if (val === 'EQUIDAD2026' || val === 'TUTELA1991' || val === 'SABER') {
+                gameState.score += 250;
+                scoreDisplay.textContent = gameState.score;
+                feedback.className = "text-xs text-purple-300 font-bold mt-2";
+                feedback.textContent = "¡Código de 'Crónicas del Aula Invisible' validado! +250 Capital Cultural.";
+                feedback.classList.remove('hidden');
+            } else {
+                feedback.className = "text-xs text-rose-400 font-bold mt-2";
+                feedback.textContent = "Código inválido. Escucha el Podcast en Spotify para hallar la palabra clave.";
+                feedback.classList.remove('hidden');
+            }
+        };
+
+        document.getElementById('btn-ar').onclick = () => {
+            document.getElementById('ar-modal').classList.remove('hidden');
+        };
+        document.getElementById('ar-close').onclick = () => {
+            document.getElementById('ar-modal').classList.add('hidden');
+        };
+
+        document.getElementById('btn-scan-mural').onclick = () => {
+            const feedback = document.getElementById('ar-feedback');
+            gameState.score += 150;
+            scoreDisplay.textContent = gameState.score;
+            feedback.innerHTML = "<i class='fa-solid fa-award mr-1'></i> ¡Mural escaneado! Medalla de Territorio obtenida + Tutorial de Derecho de Petición en 3 pasos guardado.";
+            feedback.classList.remove('hidden');
+        };
+<!-- ... existing code ... -->
